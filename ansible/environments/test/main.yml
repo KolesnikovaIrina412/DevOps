@@ -7,3 +7,4 @@ app_directory_owner: sysadmin
 app_directory_group: sysadmin
 app_image: "ghcr.io/kolesnikovairina412/devops/library-app:v0.6.3"
 db_volume_name: devops_cd_postgres_data_cd
+app_flask_debug: "0"

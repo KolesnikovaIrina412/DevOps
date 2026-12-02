@@ -1,0 +1,16 @@
+---
+- name: Configure application environment
+  hosts: app_servers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Render application environment from Vault
+      ansible.builtin.template:
+        src: templates/app.env.j2
+        dest: "{{ app_directory }}/.env"
+        owner: "{{ app_directory_owner }}"
+        group: "{{ app_directory_group }}"
+        mode: "0600"
+      no_log: true
+      diff: false
