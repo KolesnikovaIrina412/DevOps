@@ -1,0 +1,4 @@
+deployment_env: dev
+compose_project_name: devops
+app_directory: /home/appuser/DevOps
+app_host_port: 5000

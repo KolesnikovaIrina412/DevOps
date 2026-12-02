@@ -1,0 +1,4 @@
+deployment_env: test
+compose_project_name: devops_cd
+app_directory: /home/appuser/DevOps_CD
+app_host_port: 5001
