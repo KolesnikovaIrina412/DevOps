@@ -2,3 +2,8 @@ deployment_env: dev
 compose_project_name: devops
 app_directory: /home/appuser/DevOps
 app_host_port: 5000
+
+app_directory_owner: appuser
+app_directory_group: appuser
+app_image: "library-app:1.0"
+db_volume_name: devops_postgres_data
