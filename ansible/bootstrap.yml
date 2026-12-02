@@ -1,0 +1,29 @@
+---
+- name: Подготовить Debian к управлению через Ansible
+  hosts: app_servers
+  gather_facts: false
+  become: true
+
+  tasks:
+    - name: Проверить наличие Python 3
+      ansible.builtin.raw: test -x /usr/bin/python3
+      register: python_check
+      changed_when: false
+      failed_when: python_check.rc not in [0, 1]
+      check_mode: false
+
+    - name: Установить Python 3 на минимальную систему
+      ansible.builtin.raw: apt-get update && apt-get install -y python3
+      when: python_check.rc == 1
+
+    - name: Собрать сведения о системе
+      ansible.builtin.setup:
+
+    - name: Установить пакеты для управления пакетами и проверки HTTPS
+      ansible.builtin.apt:
+        name:
+          - python3-apt
+          - ca-certificates
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
