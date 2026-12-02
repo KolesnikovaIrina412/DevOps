@@ -1,0 +1,37 @@
+services:
+  app:
+    image: {{ app_image | to_json }}
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "{{ app_host_port }}:{{ app_container_port }}"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cd_net
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: {{ vault_db_password | replace('$', '$$') | to_json }}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d library"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data_cd:/var/lib/postgresql/data
+    networks:
+      - cd_net
+
+networks:
+  cd_net: {}
+
+volumes:
+  postgres_data_cd:
+    name: {{ db_volume_name | to_json }}

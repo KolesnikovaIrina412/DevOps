@@ -1,0 +1,17 @@
+---
+- name: Проверить шаблон Docker Compose для test
+  hosts: app_servers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Создать проверочную копию Compose рядом с рабочим файлом
+      ansible.builtin.template:
+        src: docker-compose.test.yml.j2
+        dest: "{{ app_directory }}/docker-compose.ansible-preview.yml"
+        owner: "{{ app_directory_owner }}"
+        group: "{{ app_directory_group }}"
+        mode: "0600"
+      diff: false
+      no_log: true
+      when: deployment_env == 'test'
