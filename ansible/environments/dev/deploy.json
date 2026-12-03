@@ -1,0 +1,28 @@
+{
+  "dev_app_deploy": {
+    "resources": {
+      "limits": {
+        "cpus": 0.5,
+        "memory": "536870912"
+      },
+      "reservations": {
+        "cpus": 0.25,
+        "memory": "268435456"
+      }
+    },
+    "placement": {}
+  },
+  "dev_db_deploy": {
+    "resources": {
+      "limits": {
+        "cpus": 1,
+        "memory": "1073741824"
+      },
+      "reservations": {
+        "cpus": 0.5,
+        "memory": "536870912"
+      }
+    },
+    "placement": {}
+  }
+}
