@@ -1,0 +1,64 @@
+name: Ansible CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/ansible-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Проверка inventory и плейбуков
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Получить файлы репозитория
+        uses: actions/checkout@v4
+
+      - name: Подготовить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Установить Ansible
+        run: python -m pip install 'ansible>=12,<13'
+
+      - name: Проверить группу app_servers
+        working-directory: ansible
+        shell: bash
+        run: |
+          set -euo pipefail
+          ansible-inventory -i inventory/hosts.yml --list |
+            python -c '
+          import json, sys
+          inventory = json.load(sys.stdin)
+          hosts = inventory.get("app_servers", {}).get("hosts", [])
+          if "app-server" not in hosts:
+              sys.exit("В группе app_servers отсутствует app-server")
+          print("OK: app-server найден в inventory")
+          '
+
+      - name: Проверить синтаксис всех плейбуков
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -R ansible "$RUNNER_TEMP/ansible-ci"
+          cd "$RUNNER_TEMP/ansible-ci"
+
+          # Проверяем заголовки Vault. Для разбора vars_files в CI
+          # используем пустые словари только во временной копии.
+          for vault in environments/{dev,test}/vault.yml; do
+            if ! grep -q '^\$ANSIBLE_VAULT;' "$vault"; then
+              echo "::error file=ansible/$vault::Отсутствует заголовок Ansible Vault"
+              exit 1
+            fi
+            printf '{}\n' > "$vault"
+          done
+
+          for playbook in *.yml; do
+            echo "Проверка $playbook"
+            ansible-playbook -i inventory/hosts.yml --syntax-check "$playbook"
+          done
