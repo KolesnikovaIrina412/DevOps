@@ -1,0 +1,26 @@
+---
+- name: Настроить UFW на сервере приложения
+  hosts: app_servers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Установить UFW
+      ansible.builtin.apt:
+        name: ufw
+        state: present
+
+    - name: Разрешить SSH и порт приложения dev
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - "22"
+        - "5000"
+
+    - name: Включить UFW с запретом входящих подключений по умолчанию
+      community.general.ufw:
+        direction: incoming
+        policy: deny
+        state: enabled
