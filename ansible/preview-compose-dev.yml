@@ -1,0 +1,66 @@
+---
+- name: Проверить шаблон Docker Compose для dev
+  hosts: app_servers
+  become: true
+  gather_facts: false
+
+  vars_files:
+    - environments/dev/main.yml
+    - environments/dev/deploy.json
+    - environments/dev/vault.yml
+
+  tasks:
+    - name: Проверить выбранный проект
+      ansible.builtin.assert:
+        that:
+          - deployment_env == 'dev'
+          - compose_project_name == 'devops'
+          - app_directory == '/home/appuser/DevOps'
+
+    - name: Создать проверочный Compose-файл
+      ansible.builtin.template:
+        src: docker-compose.dev.yml.j2
+        dest: "{{ app_directory }}/docker-compose.ansible-preview.yml"
+        owner: "{{ app_directory_owner }}"
+        group: "{{ app_directory_group }}"
+        mode: "0600"
+      diff: false
+      no_log: true
+
+    - name: Сравнить рабочую и проверочную конфигурации
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import json
+            import subprocess
+            import sys
+
+            def config(filename):
+                data = subprocess.check_output([
+                    "docker", "compose", "-p", "devops",
+                    "-f", filename, "config", "--format", "json"
+                ])
+                return json.loads(data)
+
+            def differences(left, right, path=""):
+                if isinstance(left, dict) and isinstance(right, dict):
+                    for key in sorted(left.keys() | right.keys()):
+                        field = f"{path}.{key}" if path else key
+                        if key not in left or key not in right:
+                            yield field
+                        else:
+                            yield from differences(left[key], right[key], field)
+                elif left != right:
+                    yield path
+
+            fields = list(differences(
+                config("docker-compose.yml"),
+                config("docker-compose.ansible-preview.yml")
+            ))
+            if fields:
+                sys.exit("Различаются поля: " + ", ".join(fields))
+            print("Конфигурации dev совпадают")
+        chdir: "{{ app_directory }}"
+      changed_when: false

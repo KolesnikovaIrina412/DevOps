@@ -1,0 +1,35 @@
+---
+- name: Start the application and check availability
+  hosts: app_servers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Start Compose services for the selected environment
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_directory }}"
+        project_name: "{{ compose_project_name }}"
+        files:
+          - docker-compose.yml
+        state: present
+        build: never
+        pull: missing
+        recreate: auto
+        wait: true
+        wait_timeout: 90
+
+    - name: Check application health from the Ansible controller
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}:{{ app_host_port }}/health"
+        method: GET
+        status_code: 200
+        use_proxy: false
+        timeout: 5
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_host: "{{ hostvars[inventory_hostname]['ansible_host'] }}"
+      register: app_health
+      until: app_health.status | default(0) == 200
+      retries: 6
+      delay: 3

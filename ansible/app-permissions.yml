@@ -1,0 +1,22 @@
+---
+- name: Configure application directory and environment file permissions
+  hosts: app_servers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Configure application directory
+      ansible.builtin.file:
+        path: "{{ app_directory }}"
+        state: directory
+        owner: "{{ app_directory_owner }}"
+        group: "{{ app_directory_group }}"
+        mode: "0755"
+
+    - name: Restrict access to the existing environment file
+      ansible.builtin.file:
+        path: "{{ app_directory }}/.env"
+        state: file
+        owner: "{{ app_directory_owner }}"
+        group: "{{ app_directory_group }}"
+        mode: "0600"

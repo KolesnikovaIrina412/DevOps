@@ -1,0 +1,37 @@
+---
+- name: Manage application user and SSH access
+  hosts: app_servers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Ensure OpenSSH server is installed
+      ansible.builtin.apt:
+        name: openssh-server
+        state: present
+
+    - name: Ensure application group exists
+      ansible.builtin.group:
+        name: appuser
+        state: present
+
+    - name: Ensure application user and home directory exist
+      ansible.builtin.user:
+        name: appuser
+        group: appuser
+        home: /home/appuser
+        create_home: true
+        state: present
+
+    - name: Authorize the Ansible controller key for sysadmin
+      ansible.posix.authorized_key:
+        user: sysadmin
+        key: "{{ lookup('ansible.builtin.file', lookup('ansible.builtin.env', 'HOME') ~ '/.ssh/deploy_key.pub') }}"
+        state: present
+        exclusive: false
+
+    - name: Start SSH and enable it at boot
+      ansible.builtin.systemd_service:
+        name: ssh
+        state: started
+        enabled: true
