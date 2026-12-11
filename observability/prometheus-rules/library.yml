@@ -1,0 +1,11 @@
+groups:
+  - name: library-availability
+    interval: 15s
+    rules:
+      - alert: LibraryAppUnavailable
+        expr: up{job="library-test"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus cannot scrape library-test"
