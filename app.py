@@ -1,6 +1,7 @@
 import os
 
-from flask import Flask, jsonify, redirect, render_template, url_for
+from flask import jsonify, redirect, render_template, url_for
+from request_logging import LibraryFlask, configure_request_logging
 from flask_login import LoginManager
 from sqlalchemy import text
 from werkzeug.security import generate_password_hash
@@ -11,8 +12,9 @@ from books import books_bp
 from auth import auth_bp
 from version import __version__
 
-app = Flask(__name__)
+app = LibraryFlask(__name__)
 app.config.from_object(Config)
+configure_request_logging(app)
 
 db.init_app(app)
 
@@ -49,8 +51,8 @@ def health():
 
     try:
         db.session.execute(text('SELECT 1'))
-    except Exception as e:
-        status['database'] = f'error: {str(e)}'
+    except Exception:
+        status['database'] = 'error'
         status['status'] = 'error'
         http_code = 503
 
@@ -58,8 +60,8 @@ def health():
         db.session.execute(
             text('SELECT 1').execution_options(bind_key='auth')
         )
-    except Exception as e:
-        status['auth_database'] = f'error: {str(e)}'
+    except Exception:
+        status['auth_database'] = 'error'
         status['status'] = 'error'
         http_code = 503
 
