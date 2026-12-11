@@ -118,6 +118,31 @@ jobs:
             ${{ runner.os }}-buildx-
       - name: Build Docker image
         run: docker build --no-cache -t library-app:${{ steps.meta.outputs.tag }} .
+      - name: Smoke test catalog in Docker image
+        env:
+          IMAGE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          docker run --rm -i \
+            -e DATABASE_URL=sqlite:// \
+            -e AUTH_DATABASE_URL=sqlite:// \
+            --entrypoint sh "library-app:${IMAGE_TAG}" \
+            -ec 'unset PROMETHEUS_MULTIPROC_DIR; exec python -' <<'PY'
+          from app import app
+          from models import db
+
+          with app.app_context():
+              db.create_all()
+
+          response = app.test_client().get("/", follow_redirects=True)
+          print(f"Catalog: HTTP {response.status_code}")
+          if response.status_code != 200:
+              raise SystemExit("Catalog smoke test failed")
+
+          if "<title>Электронная библиотека</title>" not in response.get_data(as_text=True):
+              raise SystemExit("Catalog page title not found")
+
+          print("Catalog smoke test passed")
+          PY
       - name: Cache Trivy DB
         uses: actions/cache@v4
         with:
