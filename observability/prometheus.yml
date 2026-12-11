@@ -9,3 +9,16 @@ scrape_configs:
           - app:5000
         labels:
           environment: test
+
+  - job_name: linux-nodes
+    static_configs:
+      - targets:
+          - "10.0.0.10:9100"
+        labels:
+          server: app-server
+
+      - targets:
+          - "10.0.0.20:9100"
+        labels:
+          server: db-server
+          
