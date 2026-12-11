@@ -93,7 +93,7 @@ jobs:
         run: python3 -m alembic upgrade head
 
   build-and-publish:
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     needs: migrate
     outputs:
       image_tag: ${{ steps.meta.outputs.tag }}
