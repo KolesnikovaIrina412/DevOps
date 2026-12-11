@@ -72,4 +72,5 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD curl -f http://localhost:5000/health || exit 1
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "3", "app:app"]
+ENV PROMETHEUS_MULTIPROC_DIR=/tmp/library-prometheus
+CMD ["sh", "-ec", "mkdir -p \"$PROMETHEUS_MULTIPROC_DIR\" && rm -f \"$PROMETHEUS_MULTIPROC_DIR\"/*.db && exec gunicorn --bind 0.0.0.0:5000 --workers 3 app:app"]

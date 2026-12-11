@@ -33,3 +33,4 @@ pytest-cov==6.0.0
 alembic==1.13.3
 jaraco.context==6.1.2
 wheel==0.48.0
+prometheus-client==0.22.1
