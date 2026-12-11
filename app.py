@@ -2,6 +2,7 @@ import os
 
 from flask import jsonify, redirect, render_template, url_for
 from request_logging import LibraryFlask, configure_request_logging
+from app_metrics import configure_metrics
 from flask_login import LoginManager
 from sqlalchemy import text
 from werkzeug.security import generate_password_hash
@@ -15,6 +16,7 @@ from version import __version__
 app = LibraryFlask(__name__)
 app.config.from_object(Config)
 configure_request_logging(app)
+configure_metrics(app)
 
 db.init_app(app)
 
