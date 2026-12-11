@@ -57,4 +57,5 @@ def configure_request_logging(app):
             record["error_type"] = g.error_type
 
         logger.log(level, json.dumps(record, ensure_ascii=False))
+        response.headers["X-Request-ID"] = g.request_id
         return response
