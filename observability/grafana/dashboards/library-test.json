@@ -1,0 +1,409 @@
+{
+    "uid":  "library-test-overview",
+    "title":  "Библиотека — тестовый стенд",
+    "schemaVersion":  39,
+    "version":  1,
+    "timezone":  "browser",
+    "refresh":  "15s",
+    "time":  {
+                 "from":  "now-30m",
+                 "to":  "now"
+             },
+    "panels":  [
+                   {
+                       "id":  1,
+                       "title":  "Доступность приложения (/health)",
+                       "type":  "stat",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "(up{job=\"library-test\"} * library_app_healthy{job=\"library-test\"}) or (0 * up{job=\"library-test\"})",
+                                           "legendFormat":  "",
+                                           "instant":  true,
+                                           "range":  false
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  0,
+                                       "y":  0,
+                                       "w":  12,
+                                       "h":  6
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "none",
+                                                            "mappings":  [
+                                                                             {
+                                                                                 "type":  "value",
+                                                                                 "options":  {
+                                                                                                 "0":  {
+                                                                                                           "text":  "Недоступно",
+                                                                                                           "color":  "red"
+                                                                                                       },
+                                                                                                 "1":  {
+                                                                                                           "text":  "Доступно",
+                                                                                                           "color":  "green"
+                                                                                                       }
+                                                                                             }
+                                                                             }
+                                                                         ]
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+                                       "reduceOptions":  {
+                                                             "calcs":  [
+                                                                           "lastNotNull"
+                                                                       ],
+                                                             "values":  false
+                                                         },
+                                       "colorMode":  "value",
+                                       "graphMode":  "none"
+                                   }
+                   },
+                   {
+                       "id":  2,
+                       "title":  "Опрос приложения Prometheus",
+                       "type":  "stat",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "up{job=\"library-test\"}",
+                                           "legendFormat":  "",
+                                           "instant":  true,
+                                           "range":  false
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  12,
+                                       "y":  0,
+                                       "w":  12,
+                                       "h":  6
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "none",
+                                                            "mappings":  [
+                                                                             {
+                                                                                 "type":  "value",
+                                                                                 "options":  {
+                                                                                                 "0":  {
+                                                                                                           "text":  "Недоступно",
+                                                                                                           "color":  "red"
+                                                                                                       },
+                                                                                                 "1":  {
+                                                                                                           "text":  "Доступно",
+                                                                                                           "color":  "green"
+                                                                                                       }
+                                                                                             }
+                                                                             }
+                                                                         ]
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+                                       "reduceOptions":  {
+                                                             "calcs":  [
+                                                                           "lastNotNull"
+                                                                       ],
+                                                             "values":  false
+                                                         },
+                                       "colorMode":  "value",
+                                       "graphMode":  "none"
+                                   }
+                   },
+                   {
+                       "id":  3,
+                       "title":  "Нагрузка приложения",
+                       "type":  "timeseries",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "sum(rate(library_http_requests_total{job=\"library-test\"}[5m]))",
+                                           "legendFormat":  "Запросы/с",
+                                           "instant":  false,
+                                           "range":  true
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  0,
+                                       "y":  6,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "reqps"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+
+                                   }
+                   },
+                   {
+                       "id":  4,
+                       "title":  "Серверные ошибки (5xx)",
+                       "type":  "timeseries",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "sum(rate(library_http_requests_total{job=\"library-test\",status_class=\"5xx\"}[5m])) or (0 * sum(rate(library_http_requests_total{job=\"library-test\"}[5m])))",
+                                           "legendFormat":  "Ошибки/с",
+                                           "instant":  false,
+                                           "range":  true
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  8,
+                                       "y":  6,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "ops"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+
+                                   }
+                   },
+                   {
+                       "id":  5,
+                       "title":  "Время ответа p95",
+                       "type":  "timeseries",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "histogram_quantile(0.95, sum by (le) (rate(library_http_request_duration_seconds_bucket{job=\"library-test\"}[5m])))",
+                                           "legendFormat":  "p95",
+                                           "instant":  false,
+                                           "range":  true
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  16,
+                                       "y":  6,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "s"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+
+                                   }
+                   },
+                   {
+                       "id":  6,
+                       "title":  "Загрузка процессора",
+                       "type":  "timeseries",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "100 * (1 - avg by (server) (rate(node_cpu_seconds_total{job=\"linux-nodes\",mode=\"idle\"}[5m])))",
+                                           "legendFormat":  "{{server}}",
+                                           "instant":  false,
+                                           "range":  true
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  0,
+                                       "y":  14,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "percent"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+
+                                   }
+                   },
+                   {
+                       "id":  7,
+                       "title":  "Доступная оперативная память",
+                       "type":  "timeseries",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "node_memory_MemAvailable_bytes{job=\"linux-nodes\"}",
+                                           "legendFormat":  "{{server}}",
+                                           "instant":  false,
+                                           "range":  true
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  8,
+                                       "y":  14,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "bytes"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+
+                                   }
+                   },
+                   {
+                       "id":  8,
+                       "title":  "Свободно на корневом разделе",
+                       "type":  "timeseries",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "node_filesystem_avail_bytes{job=\"linux-nodes\",mountpoint=\"/\"}",
+                                           "legendFormat":  "{{server}}",
+                                           "instant":  false,
+                                           "range":  true
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  16,
+                                       "y":  14,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "bytes"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+
+                                   }
+                   },
+                   {
+                       "id":  9,
+                       "title":  "Просмотры карточек книг за 5 минут",
+                       "type":  "timeseries",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "library-prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "library-prometheus"
+                                                          },
+                                           "expr":  "sum(increase(library_book_views_total{job=\"library-test\"}[5m]))",
+                                           "legendFormat":  "Просмотры за 5 мин",
+                                           "instant":  false,
+                                           "range":  true
+                                       }
+                                   ],
+                       "gridPos":  {
+                                       "x":  0,
+                                       "y":  22,
+                                       "w":  24,
+                                       "h":  8
+                                   },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "options":  {
+
+                                   }
+                   }
+               ]
+}
